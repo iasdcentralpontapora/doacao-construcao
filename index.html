@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doação Igreja Adventista</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f5f0f0;
+    }
+    .container {
+      display: flex;
+      min-height: 100vh;
+      flex-wrap: wrap;
+    }
+    .left, .right {
+      flex: 1 1 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      position: relative;
+    }
+    .left img.bg {
+      max-width: 100%;
+      border-radius: 15px;
+      height: auto;
+    }
+    .logo-overlay {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      max-width: 40%;
+    }
+    .right {
+      background-color: #2f4a6e;
+      color: white;
+      text-align: center;
+      border-radius: 15px 15px 0 0;
+    }
+    h2 {
+      margin-bottom: 1rem;
+      font-size: 1.2rem;
+    }
+    input {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 20px;
+      border: none;
+      text-align: center;
+      width: 80%;
+      max-width: 250px;
+    }
+    button {
+      margin-top: 1rem;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 20px;
+      background-color: white;
+      color: #2f4a6e;
+      cursor: pointer;
+      width: 80%;
+      max-width: 250px;
+    }
+    button:hover {
+      background-color: #ddd;
+    }
+    textarea {
+      width: 90%;
+      max-width: 400px;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+    }
+    #qrcode {
+      width: 180px;
+      height: 180px;
+    }
+    @media (min-width: 768px) {
+      .container {
+        flex-wrap: nowrap;
+      }
+      .left, .right {
+        flex: 1;
+        height: auto;
+        border-radius: 0;
+      }
+      .right {
+        border-radius: 0;
+      }
+      .logo-overlay {
+        width: 150px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Página 1 -->
+  <div id="pagina1" class="container">
+    <div class="left">
+      <img src="pix2.jpeg" alt="Igreja Adventista" class="bg">
+      <img src="pix1.jpeg" alt="Logo Igreja Adventista" class="logo-overlay">
+    </div>
+    <div class="right">
+      <h2>Precisamos da sua ajuda para terminar nossa Igreja</h2>
+      <p>Digite o valor da doação:</p>
+      <input type="number" id="valorDoacao" placeholder="R$" min="1">
+      <button onclick="gerarCodigo()">Gerar código para doação</button>
+      <hr style="width:80%; margin:2rem auto;">
+      <p>“Diga ao povo de Israel que me traga suas ofertas. Aceite as contribuições de todos cujo coração os dispuser a doar.”</p>
+      <p><em>Êxodo 25:2</em></p>
+    </div>
+  </div>
+
+  <!-- Página 2 -->
+  <div id="pagina2" class="container" style="display:none;">
+    <div class="left">
+      <img src="pix2.jpeg" alt="Igreja Adventista" class="bg">
+      <img src="pix1.jpeg" alt="Logo Igreja Adventista" class="logo-overlay">
+    </div>
+    <div class="right">
+      <h2>Use o QR Code do Pix para doar</h2>
+      <p>Abra o app em que vai fazer a transferência, escaneie a imagem ou cole o código do QR Code</p>
+      <div id="qrcode"></div>
+      <p id="valorExibido"></p>
+      <textarea id="codigoPix" readonly></textarea>
+      <button onclick="copiarCodigo()">Copiar código do QR Code</button>
+      <button onclick="voltar()">Voltar</button>
+      <hr style="width:80%; margin:2rem auto;">
+      <p><strong>Chave Pix:</strong> pix.116.asm@adventistas.org</p>
+      <p><strong>Nome:</strong> ASSOC. SUL MATOGROSSENSE DA IGR.ADVENT.DO 7 DIA IGREJAS</p>
+      <p><strong>Banco:</strong> BCO BRADESCO S.A.</p>
+    </div>
+  </div>
+
+  <script>
+    function gerarCodigo() {
+      const valor = document.getElementById("valorDoacao").value;
+      if (!valor || isNaN(valor) || Number(valor) <= 0) {
+        alert("Digite um valor válido para a doação!");
+        return;
+      }
+
+      document.getElementById("pagina1").style.display = "none";
+      document.getElementById("pagina2").style.display = "flex";
+
+      document.getElementById("valorExibido").textContent = "R$ " + parseFloat(valor).toFixed(2);
+
+      const brcode = gerarBRCode(parseFloat(valor).toFixed(2));
+      document.getElementById("codigoPix").value = brcode;
+
+      document.getElementById("qrcode").innerHTML = "";
+      new QRCode(document.getElementById("qrcode"), {
+        text: brcode,
+        width: 180,
+        height: 180
+      });
+    }
+
+    function voltar() {
+      document.getElementById("pagina2").style.display = "none";
+      document.getElementById("pagina1").style.display = "flex";
+    }
+
+    function copiarCodigo() {
+      const campo = document.getElementById("codigoPix");
+      campo.select();
+      campo.setSelectionRange(0, 99999);
+      document.execCommand("copy");
+      alert("Código Pix copiado!");
+    }
+
+    function crc16(str) {
+      let crc = 0xFFFF;
+      for (let c = 0; c < str.length; c++) {
+        crc ^= str.charCodeAt(c) << 8;
+        for (let i = 0; i < 8; i++) {
+          if (crc & 0x8000) {
+            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          } else {
+            crc = (crc << 1) & 0xFFFF;
+          }
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function gerarBRCode(valor) {
+      const pixKey = "pix.116.asm@adventistas.org";
+      const merchantName = "N";
+      const merchantCity = "C";
+      const txid = "CONSTRUCAOIGREJA";
+
+      let payload = "";
+      payload += "00" + "02" + "01";
+
+      const gui = "BR.GOV.BCB.PIX";
+      const sub00 = "00" + (""+gui.length).padStart(2,"0") + gui;
+      const sub01 = "01" + (""+pixKey.length).padStart(2,"0") + pixKey;
+      const sub = sub00 + sub01;
+      payload += "26" + (""+sub.length).padStart(2,"0") + sub;
+
+      payload += "52" + "04" + "0000";
+      payload += "53" + "03" + "986";
+
+      const amount = valor;
+      payload += "54" + (""+amount.length).padStart(2,"0") + amount;
+
+      payload += "58" + "02" + "BR";
+      payload += "59" + (""+merchantName.length).padStart(2,"0") + merchantName;
+      payload += "60" + (""+merchantCity.length).padStart(2,"0") + merchantCity;
+
+      const sub05 = "05" + (""+txid.length).padStart(2,"0") + txid;
+      payload += "62" + (""+sub05.length).padStart(2,"0") + sub05;
+
+      const toCrc = payload + "6304";
+      const crc = crc16(toCrc);
+
+      return payload + "6304" + crc;
+    }
+  </script>
+</body>
+</html>
